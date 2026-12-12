@@ -5,7 +5,7 @@ const cpuSeries = [], memSeries = [];
 const MAX = 60;
 
 const chart = new ApexCharts($("chart"), {
-  chart: { type: "area", height: 260, animations: { enabled: false }, toolbar: { show: false }, fontFamily: "inherit" },
+  chart: { type: "area", height: 260, background: "transparent", animations: { enabled: false }, toolbar: { show: false }, fontFamily: "inherit" },
   series: [{ name: "CPU", data: [] }, { name: "RAM", data: [] }],
   xaxis: { type: "datetime", labels: { datetimeUTC: false } },
   yaxis: { min: 0, max: 100 },
