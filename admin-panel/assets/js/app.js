@@ -5,13 +5,14 @@ const cpuSeries = [], memSeries = [];
 const MAX = 60;
 
 const chart = new ApexCharts($("chart"), {
-  chart: { type: "area", height: 260, background: "transparent", animations: { enabled: false }, toolbar: { show: false }, fontFamily: "inherit" },
+  chart: { type: "area", height: 260, background: "transparent", foreColor: getComputedStyle(document.body).color, animations: { enabled: false }, toolbar: { show: false }, fontFamily: "inherit" },
   series: [{ name: "CPU", data: [] }, { name: "RAM", data: [] }],
   xaxis: { type: "datetime", labels: { datetimeUTC: false } },
   yaxis: { min: 0, max: 100 },
   stroke: { curve: "smooth", width: 2 },
   dataLabels: { enabled: false },
-  theme: { mode: "dark" },
+  theme: { mode: document.documentElement.dataset.bsTheme },
+  grid: { borderColor: "rgba(128,128,128,.25)" },
 });
 chart.render();
 
@@ -74,6 +75,7 @@ async function tick() {
 $("theme").onclick = () => {
   const h = document.documentElement;
   h.dataset.bsTheme = h.dataset.bsTheme === "dark" ? "light" : "dark";
+  chart.updateOptions({ theme: { mode: h.dataset.bsTheme }, chart: { foreColor: getComputedStyle(document.body).color } });
 };
 
 tick();
