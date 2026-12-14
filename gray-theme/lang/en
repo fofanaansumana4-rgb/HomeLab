@@ -1,0 +1,80 @@
+left_home=System Information
+left_search=Search
+left_dom=Virtual server
+left_sid=Managed system
+left_dname=Virtual server
+
+right_virtver=Virtualmin version $1 or higher is now required by this theme!
+right_vm2ver=Cloudmin version $1 or higher is now required by this theme!
+right_edit=Configure this page
+right_more=More actions
+right_return=system information
+
+vmain_title=Virtualmin $1 on $2 ($3)
+vmain_title2=Virtualmin
+vmain_title3=Virtualmin $1 ($2)
+mmain_title=Cloudmin $1 on $2 ($3)
+mmain_title2=Cloudmin
+mmain_title3=Cloudmin $1 ($2)
+
+index_virtualmintitle=Virtualmin $1
+index_cloudmintitle=Cloudmin $1
+index_webmintitle=Webmin $1
+index_usermintitle=Usermin $1
+
+config_return=system information
+
+edright_title=System Information Configuration
+edright_header=System information page settings
+edright_sects=Visible information
+edright_list=Default right-frame content
+edright_list0=System information
+edright_list1=List of virtual servers
+edright_list2=List of managed systems
+edright_alt=Initial system information page content
+edright_altdef=Regular system information
+edright_global=Apply to all users?
+edright_nowebmin=Show Webmin tab on left menu?
+edright_others=Only for master administrator
+edright_alturl=Show URL
+edright_err=Failed to save system information page configuration
+edright_ealt=Missing or invalid URL
+edright_dom=Default virtual server
+edright_server=Default Cloudmin system
+edright_first=&lt;First in list&gt;
+edright_qsort=Sort quota and bandwidth use by
+edright_qsort1=Percentage of limit
+edright_qsort0=Bytes used
+edright_qshow=Show quotas and bandwidth use as
+edright_max=Maximum servers to show
+edright_emax=Maximum servers must be a number greater than zero
+edright_deftab=Default mode on left menu
+edright_tab1=Whichever is first
+edright_virtualmin=Virtualmin
+edright_vm2=Cloudmin
+edright_webmin=Webmin
+edright_fsize=Left frame width
+edright_search=Show search box below left menu?
+edright_fsizedef=Decide automatically
+edright_pixels=pixels
+edright_efsize=Missing or invalid left frame width in pixels
+edright_scheme=Color scheme
+edright_scheme_auto=Follow the browser setting
+edright_scheme_light=Light
+edright_scheme_dark=Dark
+edright_escheme=Invalid color scheme
+edright_menu=Menu colors
+edright_menu_page=Same as the pages
+edright_menu_blue=Navy blue in the light scheme
+edright_menu_lightblue=Light blue in the light scheme
+edright_menu_darkgray=Dark gray in the light scheme
+edright_emenu=Invalid menu colors
+edright_ecannot=You are not allowed to customize this page
+
+has_virtualmin=Virtualmin
+has_mail=Mail
+has_vm2=Cloudmin
+has_webmin=Webmin
+has_usermin=Usermin
+
+__norefs=1
