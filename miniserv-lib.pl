@@ -375,38 +375,93 @@ if ($page =~ /^([^\?]+)\?(.*)$/) {
 		}
 	}
 $posted_data = undef;
+if ($method eq 'POST' && lc($header{'expect'}) eq '100-continue') {
+	&write_data("HTTP/1.1 100 Continue\r\n\r\n");
+	}
 if ($method eq 'POST' &&
-    $header{'content-type'} eq 'application/x-www-form-urlencoded') {
-	# Read in posted query string information, up the configured maximum
-	# post request length
-	$clen = $header{"content-length"};
-	$clen_read = $clen > $config{'max_post'} ? $config{'max_post'} : $clen;
-	while(length($posted_data) < $clen_read) {
+    lc($header{'transfer-encoding'}) =~ /\bchunked\b/) {
+	# Decode HTTP/1.1 chunked request body so form logins and CGIs behind
+	# reverse/preview proxies still receive POST parameters and CONTENT_LENGTH.
+	my $max_chunk_post = lc($header{'content-type'}) =~ /^application\/x-www-form-urlencoded(?:\s*;|$)/
+		? ($config{'max_post'} || 10000) : 10485760;
+	$posted_data = "";
+	while(1) {
 		alarm(60);
 		$SIG{'ALRM'} = sub { die "timeout" };
-		eval {
-			$buf = &read_data($clen_read - length($posted_data));
-			};
+		my $hline = eval { &read_line() };
 		alarm(0);
 		if ($@) {
 			&http_error(500, "Timeout reading POST request");
 			}
-		if (!length($buf)) {
-			&http_error(500, "Failed to read POST request");
+		$hline =~ s/\r|\n//g;
+		$hline =~ s/;.*$//;
+		last if ($hline eq "" || $hline !~ /^[0-9a-fA-F]+$/);
+		my $chunk_len = hex($hline);
+		if ($chunk_len == 0) {
+			while(1) {
+				my $tline = &read_line();
+				$tline =~ s/\r|\n//g;
+				last if ($tline eq "");
+				}
+			last;
 			}
-		chomp($posted_data);
-		$posted_data =~ s/\015$//mg;
-		$posted_data .= $buf;
+		if (length($posted_data) + $chunk_len > $max_chunk_post) {
+			&http_error(413, "POST body too large");
+			}
+		my $got_chunk = 0;
+		while($got_chunk < $chunk_len) {
+			alarm(60);
+			$SIG{'ALRM'} = sub { die "timeout" };
+			my $buf = eval { &read_data($chunk_len - $got_chunk) };
+			alarm(0);
+			if ($@) {
+				&http_error(500, "Timeout reading POST request");
+				}
+			if (!length($buf)) {
+				&http_error(500, "Failed to read POST request");
+				}
+			$posted_data .= $buf;
+			$got_chunk += length($buf);
+			}
+		&read_line();
 		}
-	print DEBUG "clen_read=$clen_read clen=$clen posted_data=",length($posted_data),"\n";
-	if ($clen_read != $clen && length($posted_data) > $clen) {
-		# If the client sent more data than we asked for, chop the
-		# rest off
-		$posted_data = substr($posted_data, 0, $clen);
-		}
-	if (length($posted_data) > $clen) {
-		# When the client sent too much, delay so that it gets headers
-		sleep(3);
+	$clen = $clen_read = length($posted_data);
+	$header{"content-length"} = $clen;
+	}
+if ($method eq 'POST' &&
+    lc($header{'content-type'}) =~ /^application\/x-www-form-urlencoded(?:\s*;|$)/) {
+	# Read in posted query string information, up the configured maximum
+	# post request length
+	if (!defined($posted_data)) {
+		$clen = $header{"content-length"};
+		$clen_read = $clen > $config{'max_post'} ? $config{'max_post'} : $clen;
+		while(length($posted_data) < $clen_read) {
+			alarm(60);
+			$SIG{'ALRM'} = sub { die "timeout" };
+			eval {
+				$buf = &read_data($clen_read - length($posted_data));
+				};
+			alarm(0);
+			if ($@) {
+				&http_error(500, "Timeout reading POST request");
+				}
+			if (!length($buf)) {
+				&http_error(500, "Failed to read POST request");
+				}
+			chomp($posted_data);
+			$posted_data =~ s/\015$//mg;
+			$posted_data .= $buf;
+			}
+		print DEBUG "clen_read=$clen_read clen=$clen posted_data=",length($posted_data),"\n";
+		if ($clen_read != $clen && length($posted_data) > $clen) {
+			# If the client sent more data than we asked for, chop the
+			# rest off
+			$posted_data = substr($posted_data, 0, $clen);
+			}
+		if (length($posted_data) > $clen) {
+			# When the client sent too much, delay so that it gets headers
+			sleep(3);
+			}
 		}
 	if ($header{'user-agent'} =~ /MSIE/ &&
 	    $header{'user-agent'} !~ /Opera/i) {
